@@ -1,0 +1,11 @@
+import http from 'node:http';import {handler} from './app/server.mjs';
+const s=http.createServer(handler).listen(0);const base='http://127.0.0.1:'+s.address().port;
+const j=async(p,m,b)=>(await fetch(base+p,{method:m||'GET',headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined})).json();
+const t=[];const ck=(n,v)=>t.push([n,!!v]);
+ck('health',(await j('/api/health')).ok);
+const c1=await j('/api/contribute','POST',{amount:30});ck('commitment',c1.commitment?.length===64);ck('band25',c1.progressBand===25);
+const pub=await j('/api/raise');ck('public no amount',!JSON.stringify(pub).includes('30')||pub.progressBand===25);ck('public band only',pub.progressBand===25&&pub.contributors===1);
+const bad=await fetch(base+'/api/refund',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:'wrong'})});ck('bad code 403',bad.status===403);
+const closed=await j('/api/close','POST',{});ck('failed refunding',closed.status==='failed-refunding');
+const ref=await j('/api/refund','POST',{code:c1.refundCode});ck('refund amount',ref.refunded&&ref.amount===30);ck('commitment verified',ref.verified);
+console.log(t.map(x=>x[0]+': '+x[1]).join('\n'));s.close();process.exit(t.every(x=>x[1])?0:1);

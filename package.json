@@ -1,0 +1,1 @@
+{"name":"blindraise","version":"1.0.0","type":"module","description":"BlindRaise - private fundraising for Flap token launches (BNB testnet demo)","scripts":{"start":"node app/server.mjs","test":"node test-app.mjs"}}

@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BlindRaise — Private Token Launch Fundraising</title>
+<style>body{font-family:system-ui;background:#0b1220;color:#e8eef7;margin:0;padding:32px}main{max-width:760px;margin:auto}h1{font-size:44px}.card{background:#14213a;border-radius:16px;padding:20px;margin:16px 0}input,button{padding:12px;border-radius:10px;border:0;margin:4px}button{background:#2dd4bf;font-weight:700;cursor:pointer}.bar{height:18px;background:#24365c;border-radius:9px}.fill{height:100%;background:#2dd4bf;border-radius:9px}code{word-break:break-all}table{width:100%}td,th{padding:8px;text-align:left}</style></head>
+<body><main><h1>BlindRaise</h1><p>Private fundraising for Flap token launches on BNB Chain. Contribute blind: the public sees only a progress band (25/50/75/100%), never who gave how much. If the target fails, refunds are automatic.</p>
+<div class="card"><h2 id="tok"></h2><div class="bar"><div class="fill" id="fill"></div></div><p id="stat"></p></div>
+<div class="card"><h2>Contribute (testnet demo)</h2><input id="amt" type="number" placeholder="Amount (test units)"><button onclick="go()">Contribute blind</button><p id="out"></p></div>
+<div class="card"><h2>Who sees what</h2><table><tr><th></th><th>Public</th><th>Contributor</th><th>Creator</th></tr>
+<tr><td>Individual amount</td><td>Hidden</td><td>Own only</td><td>Hidden</td></tr>
+<tr><td>Progress</td><td>Band only</td><td>Band</td><td>Band</td></tr>
+<tr><td>Refund</td><td>Status</td><td>Code + amount</td><td>—</td></tr></table>
+<p><b>DEMO — testnet model, no real funds, no real launch.</b> Amounts are sealed with salted SHA-256 commitments; production path is a Flap Launcher on BNB testnet with shielded contributions. Mainnet factories must be audited and enabled by Flap.</p></div></main>
+<script>async function load(){const r=await(await fetch('/api/raise')).json();tok.textContent=r.token+' raise '+r.id;fill.style.width=r.progressBand+'%';stat.textContent='Progress band: '+r.progressBand+'% · Contributors: '+r.contributors+' · Status: '+r.status}
+async function go(){const r=await(await fetch('/api/contribute',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({amount:+amt.value})})).json();out.innerHTML='Commitment: <code>'+r.commitment+'</code><br>Save your refund code: <code>'+r.refundCode+'</code>';load()}load()</script></body></html>
